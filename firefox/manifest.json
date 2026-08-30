@@ -19,17 +19,26 @@
     }
   },
   "background": {
-    "scripts": ["background.js"]
+    "scripts": [
+      "background.js"
+    ]
   },
   "options_ui": {
     "page": "options/options.html",
     "open_in_tab": true
   },
-  "permissions": ["storage", "clipboardWrite"],
+  "permissions": [
+    "storage",
+    "clipboardWrite"
+  ],
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle",
       "all_frames": false
     }
@@ -39,7 +48,9 @@
       "id": "qseal@thesolar.local",
       "strict_min_version": "115.0",
       "data_collection_permissions": {
-        "required": [],
+        "required": [
+          "none"
+        ],
         "optional": []
       }
     }
