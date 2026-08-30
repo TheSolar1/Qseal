@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>QSeal — Réglages</title>
+<link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <svg width="26" height="26" viewBox="0 0 16 16" fill="none"><path d="M4 7V5.5a4 4 0 1 1 8 0V7" stroke="#8ab4ff" stroke-width="1.4"/><rect x="2.5" y="7" width="11" height="7" rx="1.6" fill="#8ab4ff"/></svg>
+      <div class="header-titles">
+        <h1 data-i18n="appName">QSeal</h1>
+        <p data-i18n="optSubtitle">Chiffrement et signature post-quantique locaux — ML-KEM-768 · ML-DSA-65</p>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="settings" data-i18n="tabSettings">Réglages</button>
+      <button class="tab-btn" data-tab="keys" data-i18n="tabKeys">Clés</button>
+      <button class="tab-btn" data-tab="backup" data-i18n="tabBackup">Sauvegarde</button>
+      <button class="tab-btn" data-tab="files" data-i18n="tabFiles">Fichiers</button>
+      <button class="tab-btn" data-tab="about" data-i18n="tabAbout">À propos</button>
+    </nav>
+
+    <section class="tab-panel" data-tab-panel="settings">
+      <section class="panel">
+        <div class="panel-head"><h2 data-i18n="optSettingsTitle">Réglages</h2></div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label" data-i18n="optLangLabel">Langue</div>
+            <div class="setting-desc" data-i18n="optLangDesc">Langue de l'interface : popup, cette page, et les panneaux affichés sur les sites web.</div>
+          </div>
+          <select id="lang-select" class="setting-select"></select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label" data-i18n="optThemeLabel">Thème</div>
+            <div class="setting-desc" data-i18n="optThemeDesc">Clair, sombre, ou automatique — en mode automatique, l'interface sur les pages web suit le thème réel du site visité.</div>
+          </div>
+          <select id="theme-select" class="setting-select"></select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label" data-i18n="optStealthLabel">Partage automatique invisible</div>
+            <div class="setting-desc" data-i18n="optStealthDesc">Quand vous activez, ajoute discrètement votre clé publique (invisible à l'écran) au premier message envoyé sur un nouveau site, pour que les autres utilisateurs de QSeal vous détectent automatiquement.</div>
+          </div>
+          <label class="qs-toggle">
+            <input type="checkbox" id="stealth-toggle" />
+            <span class="qs-toggle-track"><span class="qs-toggle-thumb"></span></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2 data-i18n="optStealthExceptionsTitle">Exceptions par site</h2></div>
+        <p class="hint" data-i18n="optStealthExceptionsHint">Force le partage automatique invisible à activé ou désactivé pour un site précis, quel que soit le réglage général ci-dessus.</p>
+        <div class="row">
+          <input id="stealth-exception-host" type="text" data-i18n-placeholder="optStealthExceptionHostPlaceholder" placeholder="exemple.com" class="pass-input" />
+          <select id="stealth-exception-mode" style="width:auto"></select>
+          <button id="stealth-exception-add" class="btn primary" data-i18n="optStealthExceptionAdd">Ajouter</button>
+        </div>
+        <table id="stealth-exceptions-table"><tbody></tbody></table>
+        <p class="empty" id="stealth-exceptions-empty" data-i18n="optStealthExceptionsEmpty">Aucune exception définie.</p>
+      </section>
+    </section>
+
+    <section class="tab-panel" data-tab-panel="keys" hidden>
+      <section class="panel" id="ephemeral-panel" style="display:none">
+        <div class="panel-head"><h2 data-i18n="optEphemeralTitle">Clés temporaires (partage invisible)</h2></div>
+        <p class="hint" data-i18n="optEphemeralHint">Une nouvelle clé est générée à chaque nouveau site ou rechargement de page pour le partage invisible. Si personne n'y répond, elle est remplacée sans être gardée. Celles listées ici ont servi au moins une fois et sont conservées pour pouvoir déchiffrer d'éventuelles réponses tardives.</p>
+        <table id="ephemeral-table"><tbody></tbody></table>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <h2 data-i18n="optIdentitiesTitle">Mes identités</h2>
+          <button id="new-identity" class="btn primary" data-i18n="optNewIdentity">+ Générer une identité</button>
+        </div>
+        <table id="identities-table"><tbody></tbody></table>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2 data-i18n="optImportTitle">Importer une clé publique</h2></div>
+        <textarea id="import-text" data-i18n-placeholder="optImportPlaceholder" placeholder="Collez ici un bloc -----BEGIN QSEAL PUBLIC KEY-----…"></textarea>
+        <div class="row">
+          <button id="import-btn" class="btn primary" data-i18n="optImportBtn">Importer</button>
+          <span id="import-status" class="status"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2 data-i18n="optContactsTitle">Contacts (clés publiques connues)</h2></div>
+        <p class="hint" data-i18n="optContactsHint">Synchronisés automatiquement entre vos appareils via la synchronisation de votre navigateur (données publiques uniquement — jamais de clé privée).</p>
+        <table id="contacts-table"><tbody></tbody></table>
+        <p class="empty" id="contacts-empty" style="display:none" data-i18n="optContactsEmpty">Aucun contact enregistré. Les clés publiques détectées automatiquement sur les pages web, ou importées ci-dessus, apparaîtront ici.</p>
+      </section>
+    </section>
+
+    <section class="tab-panel" data-tab-panel="backup" hidden>
+      <section class="panel">
+        <div class="panel-head"><h2 data-i18n="optBackupTitle">Sauvegarde &amp; transfert entre appareils</h2></div>
+        <p class="hint" data-i18n="optBackupHint">
+          Les contacts se synchronisent seuls (onglet Clés). Vos identités (clés privées) restent
+          volontairement locales à cet appareil — pour les transporter ailleurs, exportez une sauvegarde
+          chiffrée par mot de passe et importez-la sur l'autre appareil. Rien n'est envoyé nulle part par
+          QSeal : c'est un bloc de texte que vous déplacez vous-même.
+        </p>
+        <div class="row">
+          <input id="backup-pass" type="password" data-i18n-placeholder="optBackupPassPlaceholder" placeholder="Mot de passe de la sauvegarde" class="pass-input" />
+          <button id="backup-export" class="btn primary" data-i18n="optBackupExportBtn">Exporter une sauvegarde chiffrée</button>
+        </div>
+        <textarea id="backup-out" readonly data-i18n-placeholder="optBackupOutPlaceholder" placeholder="Le bloc de sauvegarde apparaîtra ici après export…" style="margin-top:10px"></textarea>
+        <div class="row" style="margin-top:14px">
+          <input id="restore-pass" type="password" data-i18n-placeholder="optBackupPassPlaceholder" placeholder="Mot de passe de la sauvegarde" class="pass-input" />
+          <button id="backup-import" class="btn primary" data-i18n="optBackupImportBtn">Importer une sauvegarde</button>
+        </div>
+        <textarea id="backup-in" data-i18n-placeholder="optBackupInPlaceholder" placeholder="Collez ici un bloc -----BEGIN QSEAL BACKUP-----…"></textarea>
+        <div id="backup-status" class="status"></div>
+      </section>
+    </section>
+
+    <section class="tab-panel" data-tab-panel="files" hidden>
+      <section class="panel">
+        <div class="panel-head"><h2 data-i18n="optFilesTitle">Fichiers — nettoyer, signer, chiffrer</h2></div>
+        <p class="hint" data-i18n="optFilesHint">Nettoie les métadonnées d'un fichier (EXIF des JPEG, informations texte des PNG), puis le signe et/ou le chiffre pour un ou plusieurs destinataires. Tout se passe localement dans votre navigateur.</p>
+        <div class="row">
+          <input id="file-input" type="file" />
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label" data-i18n="optFilesStripMeta">Nettoyer les métadonnées (JPEG/PNG)</div>
+            <div class="setting-desc" data-i18n="optFilesStripMetaHint">Retire les données EXIF/GPS et les blocs de texte intégrés. Les autres types de fichiers sont traités sans modification de leurs métadonnées.</div>
+          </div>
+          <label class="qs-toggle">
+            <input type="checkbox" id="file-strip-meta" checked />
+            <span class="qs-toggle-track"><span class="qs-toggle-thumb"></span></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label" data-i18n="optFilesModeLabel">Action</div>
+          </div>
+          <select id="file-mode-select" class="setting-select">
+            <option value="sign" data-i18n="optFilesModeSign">Signer uniquement</option>
+            <option value="encrypt" data-i18n="optFilesModeEncrypt">Chiffrer (+ signer en option)</option>
+          </select>
+        </div>
+        <div id="file-encrypt-options" style="display:none">
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-label" data-i18n="optFilesAlsoSign">Signer aussi</div>
+            </div>
+            <label class="qs-toggle">
+              <input type="checkbox" id="file-also-sign" />
+              <span class="qs-toggle-track"><span class="qs-toggle-thumb"></span></span>
+            </label>
+          </div>
+          <div class="panel-head"><h2 data-i18n="optFilesRecipientsLabel">Destinataire(s)</h2></div>
+          <table id="file-recipients-table"><tbody></tbody></table>
+          <p class="empty" id="file-recipients-empty" style="display:none" data-i18n="optFilesNoRecipients">Aucun contact enregistré. Ajoutez-en un dans l'onglet Clés pour pouvoir chiffrer pour quelqu'un d'autre.</p>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button id="file-process-btn" class="btn primary" data-i18n="optFilesProcessBtn">Traiter et télécharger</button>
+          <span id="file-process-status" class="status"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2 data-i18n="optFilesDecryptTitle">Déchiffrer / vérifier un fichier .qseal</h2></div>
+        <p class="hint" data-i18n="optFilesDecryptHint">Sélectionnez un fichier .qseal.txt produit ci-dessus (par vous ou par un contact) pour le déchiffrer et/ou vérifier sa signature, et retélécharger le fichier d'origine.</p>
+        <div class="row">
+          <input id="file-decrypt-input" type="file" accept=".txt,.qseal,.qseal.txt" />
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button id="file-decrypt-btn" class="btn primary" data-i18n="optFilesDecryptBtn">Déchiffrer / vérifier</button>
+          <span id="file-decrypt-status" class="status"></span>
+        </div>
+      </section>
+    </section>
+
+    <section class="tab-panel" data-tab-panel="about" hidden>
+      <section class="panel about">
+        <h2 data-i18n="optAboutTitle">À propos</h2>
+        <p data-i18n="optAboutText">Tout se passe en local dans votre navigateur : aucune donnée, clé ou message ne quitte votre appareil. Chiffrement hybride ML-KEM-768 + AES-256-GCM, signatures ML-DSA-65 (standards post-quantiques NIST FIPS&nbsp;203/204). Projet personnel non audité — à ne pas utiliser seul pour des enjeux critiques.</p>
+      </section>
+    </section>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>

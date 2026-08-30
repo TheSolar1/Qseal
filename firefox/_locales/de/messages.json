@@ -1,0 +1,4 @@
+{
+  "extName": { "message": "QSeal — Post-Quanten-Verschlüsselung & Signatur" },
+  "extDescription": { "message": "Verschlüsselt und signiert Text lokal mit Post-Quanten-Algorithmen (ML-KEM, ML-DSA) in jedem Feld. Erkennt und überprüft automatisch QSeal-Nachrichten auf Seiten." }
+}

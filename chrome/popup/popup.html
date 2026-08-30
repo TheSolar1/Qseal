@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>QSeal</title>
+<link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M4 7V5.5a4 4 0 1 1 8 0V7" stroke="#8ab4ff" stroke-width="1.4"/><rect x="2.5" y="7" width="11" height="7" rx="1.6" fill="#8ab4ff"/></svg>
+      </div>
+      <div class="titles">
+        <div class="name" data-i18n="appName">QSeal</div>
+        <div class="sub" data-i18n="appTagline">Chiffrement &amp; signature post-quantique</div>
+      </div>
+    </header>
+
+    <section class="card" id="identity-card">
+      <div class="row-head">
+        <span class="label" data-i18n="popupIdentityLabel">Mon identité</span>
+        <select id="identity-select"></select>
+      </div>
+      <div class="keyid" id="identity-keyid">—</div>
+      <div class="btns">
+        <button id="copy-key" class="btn primary" data-i18n="popupCopyKey">Copier ma clé publique</button>
+        <button id="download-key" class="btn ghost" data-i18n="popupDownloadKey">Télécharger</button>
+        <button id="new-identity" class="btn ghost" data-i18n="popupNewIdentity">+ Nouvelle</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row-head"><span class="label" data-i18n="popupImportLabel">Importer une clé reçue</span></div>
+      <textarea id="import-text" data-i18n-placeholder="popupImportPlaceholder" placeholder="Collez ici un bloc -----BEGIN QSEAL KEY-----…"></textarea>
+      <button id="import-btn" class="btn primary" style="width:100%;margin-top:6px" data-i18n="popupImportBtn">Importer</button>
+      <div id="import-status" class="status"></div>
+    </section>
+
+    <section class="card">
+      <div class="row-head">
+        <span class="label" data-i18n="popupContactsLabel">Contacts enregistrés</span>
+        <span class="count" id="contact-count">0</span>
+      </div>
+      <div id="contact-list" class="contact-list"></div>
+    </section>
+
+
+    <footer>
+      <button id="open-options" class="link-btn" data-i18n="popupOpenOptions">Gestion complète des clés →</button>
+    </footer>
+  </div>
+
+  <div id="identity-modal-overlay" class="modal-overlay" hidden>
+    <div class="modal-box">
+      <div class="modal-title" data-i18n="promptNewIdentity">Nom de cette identité (ex: perso, travail...)</div>
+      <input id="identity-modal-input" type="text" data-i18n-placeholder="promptNewIdentityDefault" placeholder="Nouvelle identité" />
+      <div class="modal-actions">
+        <button id="identity-modal-cancel" class="btn ghost" data-i18n="modalCancel">Annuler</button>
+        <button id="identity-modal-ok" class="btn primary" data-i18n="modalOk">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
