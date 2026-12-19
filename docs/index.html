@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QSeal — chiffrement, signature et horodatage post-quantiques dans le navigateur</title>
+<meta name="description" content="QSeal est une extension Firefox et Chrome gratuite qui chiffre, signe et horodate vos messages et fichiers avec des algorithmes post-quantiques (ML-KEM, Falcon), 100 % en local.">
+<meta name="keywords" content="QSeal, chiffrement post-quantique, signature post-quantique, ML-KEM, Kyber, Falcon, horodatage fichier, extension Firefox, extension Chrome, chiffrement de bout en bout, métadonnées EXIF">
+<meta name="robots" content="index, follow">
+<!-- Google Search Console : remplacez VOTRE_CODE par le code fourni, ou validez via le fichier HTML proposé par Google -->
+<!-- <meta name="google-site-verification" content="VOTRE_CODE"> -->
+<link rel="canonical" href="https://vexs.me/qseal/">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="QSeal — chiffrement et signature post-quantiques">
+<meta property="og:description" content="Chiffrez, signez et horodatez messages et fichiers directement dans votre navigateur, avec ML-KEM et Falcon. Aucune donnée ne quitte votre appareil.">
+<meta property="og:url" content="https://vexs.me/qseal/">
+<meta property="og:image" content="https://vexs.me/qseal/icon-128.png">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "QSeal",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Firefox, Chrome",
+  "description": "Extension de navigateur de chiffrement, signature et horodatage post-quantiques (ML-KEM-512, AES-256-GCM, Falcon-512), entièrement locale.",
+  "url": "https://vexs.me/qseal/",
+  "codeRepository": "https://github.com/TheSolar1/Qseal",
+  "inLanguage": ["fr", "en", "es", "de", "pt"],
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+}
+</script>
+<style>
+  :root { --bg:#0f1115; --card:#171a21; --fg:#e8eaed; --muted:#9aa0a6; --accent:#7c9cff; --line:#262a33; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f7f8fa; --card:#fff; --fg:#1b1e24; --muted:#5f6670; --accent:#3955d6; --line:#e3e6eb; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 20px 64px; }
+  header { display:flex; align-items:center; gap:16px; margin-bottom: 8px; }
+  header img { width:56px; height:56px; }
+  h1 { font-size: 2rem; margin: 0; letter-spacing: -0.01em; }
+  .lead { font-size: 1.15rem; color: var(--muted); margin: 12px 0 28px; }
+  .cta { display:flex; gap:12px; flex-wrap:wrap; margin-bottom: 40px; }
+  .btn { display:inline-block; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:600; border:1px solid var(--line); color:var(--fg); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color:#fff; }
+  h2 { font-size: 1.3rem; margin: 40px 0 14px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:14px; }
+  .card { background: var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; }
+  .card h3 { margin:0 0 6px; font-size:1.02rem; }
+  .card p { margin:0; color: var(--muted); font-size: .95rem; }
+  ol li { margin-bottom: 6px; }
+  code { background: var(--card); border:1px solid var(--line); border-radius:4px; padding:1px 5px; font-size:.9em; }
+  .note { color: var(--muted); font-size: .9rem; border-left: 3px solid var(--line); padding-left: 12px; }
+  footer { margin-top: 56px; color: var(--muted); font-size: .85rem; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon-128.png" alt="Logo QSeal" width="56" height="56">
+    <h1>QSeal</h1>
+  </header>
+  <p class="lead">Extension Firefox et Chrome pour <strong>chiffrer</strong>, <strong>signer</strong> et <strong>horodater</strong> vos messages et fichiers avec des algorithmes <strong>post-quantiques</strong>, directement dans n'importe quel champ de texte. Tout se passe en local : aucune clé, aucun message, aucun fichier ne quitte votre appareil.</p>
+
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/TheSolar1/Qseal">Code source et installation</a>
+    <a class="btn" href="https://github.com/TheSolar1/Qseal#installation">Guide d'installation</a>
+  </div>
+
+  <h2>Fonctionnalités</h2>
+  <div class="grid">
+    <div class="card"><h3>Chiffrement post-quantique</h3><p>Chiffrement hybride ML-KEM-512 (Kyber) + AES-256-GCM, pour un ou plusieurs destinataires.</p></div>
+    <div class="card"><h3>Signature Falcon-512</h3><p>Signez un message ou un fichier ; vos contacts vérifient automatiquement l'auteur et l'intégrité.</p></div>
+    <div class="card"><h3>Horodatage de fichiers</h3><p>La date et l'empreinte SHA-256 du fichier sont scellées par votre signature. Option « preuve légère » : seule l'empreinte est signée, le fichier reste chez vous.</p></div>
+    <div class="card"><h3>Nettoyage des métadonnées</h3><p>Retire EXIF, GPS et blocs texte des images JPEG, PNG, WebP et GIF avant de les partager.</p></div>
+    <div class="card"><h3>Partout sur le web</h3><p>Un bouton QSeal apparaît près des champs de saisie : messageries, webmails, forums.</p></div>
+    <div class="card"><h3>5 langues</h3><p>Interface en français, anglais, espagnol, allemand et portugais.</p></div>
+  </div>
+
+  <h2>Horodater un fichier</h2>
+  <ol>
+    <li>Ouvrez le panneau QSeal, onglet <strong>Fichier</strong> (ou l'onglet Fichiers des options).</li>
+    <li>Choisissez le fichier, cochez <strong>Horodater</strong>, et si vous voulez seulement prouver son existence, <strong>Preuve légère</strong>.</li>
+    <li>QSeal télécharge un fichier <code>.qseal.txt</code> (ou <code>.qseal-ts.txt</code> pour une preuve légère).</li>
+    <li>Pour vérifier : onglet Fichiers des options → <strong>Déchiffrer / vérifier</strong>, en joignant l'original pour une preuve légère.</li>
+  </ol>
+  <p class="note">La date provient de l'horloge de l'appareil du signataire et est garantie par sa signature : elle prouve <em>qui</em> a scellé le fichier et qu'il n'a pas été modifié depuis, pas l'exactitude de la date vis-à-vis d'un tiers de confiance.</p>
+
+  <h2>Installer</h2>
+  <p><strong>Firefox</strong> : <code>about:debugging</code> → « Ce Firefox » → « Charger un module temporaire » → <code>firefox/manifest.json</code>.<br>
+  <strong>Chrome</strong> : <code>chrome://extensions</code> → mode développeur → « Charger l'extension non empaquetée » → dossier <code>chrome/</code>.</p>
+
+  <h2>In English</h2>
+  <p>QSeal is a free Firefox and Chrome extension that encrypts, signs and timestamps messages and files with post-quantum cryptography (ML-KEM-512 + AES-256-GCM, Falcon-512). Everything runs locally in your browser.</p>
+
+  <p class="note">Projet personnel, non audité. À ne pas utiliser seul pour des enjeux critiques.</p>
+  <footer>QSeal — <a href="https://github.com/TheSolar1/Qseal">github.com/TheSolar1/Qseal</a></footer>
+</main>
+</body>
+</html>

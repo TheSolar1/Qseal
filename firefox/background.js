@@ -7783,6 +7783,10 @@ ${wrapped}
           const block2 = await encryptMessage(recipients, req.plaintext, signer ? { signer } : {});
           return { ok: true, data: { block: block2 } };
         }
+        case "hash-sha256": {
+          const bytes = b64ToBytes(req.dataB64 ?? "");
+          return { ok: true, data: { hex: bytesToHex3(sha256(bytes)) } };
+        }
         case "sign-plain": {
           const kr = await getKeyring();
           const signer = kr.identities.find((i) => i.keyId === (req.signerKeyId ?? kr.defaultIdentityKeyId));

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QSeal extension</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&family=Noto+Sans+SC:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion (fiche d'une extension), précis et calme
+   IDEA le sceau de cire sur une lettre : un message clair entre, un bloc scellé sort
+   PICTURE une bulle de message, le sceau rouge, puis le bloc chiffré en idéogrammes, dans une seule bande
+   COLOUR blanc, encre bleu-noir, rouge sceau, rose très pâle pour les fonds
+   TYPE IBM Plex Sans 700 + IBM Plex Sans
+   LAYOUT laptop : titre au-dessus, schéma pleine largeur dessous, boutons ; téléphone : même ordre, schéma vertical */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10090b);--ink:light-dark(#141824,#efe8ea);--soft:light-dark(#525866,#b4a9ad);--seal:light-dark(#b3261e,#f0675d);--pale:light-dark(#fbf1f0,#1c1013);--line:light-dark(#ead7d5,#3a2328)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+nav{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-content:space-between;padding-block:14px}
+nav b{font-size:24px;display:flex;align-items:center;gap:8px}
+nav b i{width:22px;height:22px;border-radius:50%;background:var(--seal);display:inline-block}
+nav div{display:flex;flex-wrap:wrap;gap:6px 18px}
+nav a{color:var(--ink);text-decoration:none;font-size:15px}
+h1,h2,h3{font-weight:700;line-height:1.08;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(36px,4.8vw,56px);max-width:15em}
+h2{font-size:clamp(26px,3vw,36px);margin-bottom:14px}
+h3{font-size:19px;margin-bottom:4px}
+.lede{font-size:18px;color:var(--soft);max-width:40em;margin:14px 0 0}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.3fr);gap:clamp(14px,3vw,36px);align-items:center;margin:30px 0 24px}
+.bubble{background:var(--pale);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:18px 20px;font-size:18px}
+.bubble small,.sealed small{display:block;font-size:13px;color:var(--soft);margin-bottom:6px}
+.seal{width:clamp(84px,10vw,120px);aspect-ratio:1;display:block}
+.sealed{border:1.5px solid var(--seal);border-radius:12px;padding:16px 18px}
+.sealed p{margin:0;font:15px/1.5 "Noto Sans SC",sans-serif;overflow-wrap:anywhere;letter-spacing:.04em}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;font-weight:600;text-decoration:none;border:1.5px solid var(--seal);color:var(--seal)}
+.btn.main{background:var(--seal);color:#fff}
+.btn.off{border-color:var(--line);color:var(--soft);pointer-events:none}
+.pale{background:var(--pale)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.three div{border-top:3px solid var(--seal);padding-top:12px}
+.three p{margin:0;color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:500;font-size:14px}
+td:first-child{white-space:nowrap;font-weight:500}
+.policy{max-width:46em}
+.policy h3{margin-top:20px}
+.policy p{margin:6px 0}
+footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media(max-width:760px){.flow{grid-template-columns:minmax(0,1fr);justify-items:center}.flow>div{width:100%}.three,.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+
+<header class="band" style="padding-block:0"><div class="wrap"><nav><b><i></i>QSeal</b><div><a href="#fonctionnement">Fonctionnement</a><a href="#algorithmes">Algorithmes</a><a href="#confidentialite">Confidentialité</a></div></nav></div></header>
+
+<main>
+<section class="band" style="padding-top:16px">
+  <div class="wrap">
+    <h1>Scellez vos messages sur n'importe quel site</h1>
+    <p class="lede">QSeal est une extension Firefox et Chrome qui chiffre et signe vos messages avec des algorithmes conçus pour résister aux ordinateurs quantiques. Tout se passe sur votre appareil : rien n'est envoyé à un serveur.</p>
+    <div class="flow" aria-label="Un message en clair est scellé par QSeal et devient un bloc chiffré">
+      <div class="bubble"><small>Votre message</small>Rendez-vous demain à 9 h devant l'atelier.</div>
+      <svg class="seal" viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M60 6c8 0 10 7 17 9s14-2 18 5-1 12 2 19 10 9 10 17-7 10-9 17 2 14-5 18-12-1-19 2-9 10-17 10-10-7-17-9-14 2-18-5 1-12-2-19-10-9-10-17 7-10 9-17-2-14 5-18 12 1 19-2 9-10 17-10z" fill="var(--seal)"/>
+        <circle cx="60" cy="60" r="34" fill="none" stroke="#fff" stroke-width="2.5" opacity=".7"/>
+        <text x="60" y="72" text-anchor="middle" fill="#fff" style="font:700 34px 'IBM Plex Sans',sans-serif">Q</text>
+      </svg>
+      <div class="sealed"><small>Ce que voient le site et les autres (exemple)</small><p id="blk"></p></div>
+    </div>
+    <div class="btns">
+      <span class="btn off">Firefox : publication en cours</span>
+      <span class="btn off">Chrome : bientôt</span>
+      <a class="btn" href="https://github.com/TheSolar1/qseal">Code source</a>
+    </div>
+  </div>
+</section>
+
+<section class="band pale" id="fonctionnement">
+  <div class="wrap">
+    <h2>Trois gestes</h2>
+    <div class="three">
+      <div><h3>1. Partagez votre clé</h3><p>Votre clé publique s'envoie comme un message normal, ou de façon invisible, cachée dans des caractères Unicode.</p></div>
+      <div><h3>2. Scellez</h3><p>Un bouton QSeal apparaît près des champs de saisie. Cochez Chiffrer et/ou Signer, choisissez les destinataires.</p></div>
+      <div><h3>3. Lisez</h3><p>Chez votre correspondant, QSeal reconnaît le bloc, le déchiffre et vérifie la signature.</p></div>
+    </div>
+    <p style="color:var(--soft);margin-top:18px">Fonctionne aussi pour les fichiers : chiffrement, signature et nettoyage des métadonnées des images (JPEG, PNG, WebP, GIF). Interface en français, anglais, espagnol, allemand et portugais.</p>
+  </div>
+</section>
+
+<section class="band" id="algorithmes">
+  <div class="wrap two">
+    <div>
+      <h2>Ce qu'il y a dedans</h2>
+      <p>Les échanges de clés reposent sur ML-KEM, standardisé par le NIST en 2024 pour la cryptographie post-quantique, combiné à AES-256-GCM. Les signatures utilisent Falcon-512.</p>
+      <p style="color:var(--soft);font-size:15px"><b>Projet non audité.</b> Ne vous reposez pas sur QSeal seul pour des enjeux critiques.</p>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Usage</th><th>Algorithme</th></tr></thead>
+      <tbody>
+        <tr><td>Échange de clé</td><td>ML-KEM-512 (hybride avec AES-256-GCM)</td></tr>
+        <tr><td>Chiffrement</td><td>AES-256-GCM</td></tr>
+        <tr><td>Signature</td><td>Falcon-512</td></tr>
+        <tr><td>Sauvegarde</td><td>Chiffrée par mot de passe</td></tr>
+        <tr><td>Format des blocs</td><td>v4 : 14 bits par caractère, environ 2,5 fois plus court que le base64</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band pale" id="confidentialite">
+  <div class="wrap policy">
+    <h2>Politique de confidentialité</h2>
+    <p>Dernière mise à jour : décembre 2026.</p>
+    <h3>Données collectées</h3>
+    <p>Aucune. QSeal ne collecte, ne transmet et ne vend aucune donnée. Il n'y a ni compte, ni serveur, ni mesure d'audience.</p>
+    <h3>Données stockées sur votre appareil</h3>
+    <p>Vos clés, vos contacts (clés publiques et noms que vous leur donnez) et vos réglages sont enregistrés dans le stockage local de l'extension, sur votre appareil. Votre clé privée ne quitte jamais l'appareil. Si votre navigateur synchronise les extensions, seules les données publiques des contacts peuvent être synchronisées.</p>
+    <h3>Pourquoi ces permissions</h3>
+    <p><b>Accès aux pages :</b> le bouton QSeal doit apparaître dans les champs de saisie de n'importe quel site de messagerie, et les blocs chiffrés doivent être reconnus là où ils s'affichent. Le contenu des pages n'est jamais envoyé ailleurs. <b>Stockage :</b> conserver vos clés et contacts. <b>Presse-papiers (écriture) :</b> copier un bloc chiffré ou votre clé quand vous cliquez sur « Copier ».</p>
+    <h3>Suppression</h3>
+    <p>Désinstaller l'extension efface toutes ses données de l'appareil. Pensez à exporter une sauvegarde chiffrée avant.</p>
+    <h3>Contact</h3>
+    <p>Questions ou signalement de faille : via les issues du dépôt GitHub TheSolar1/qseal.</p>
+  </div>
+</section>
+</main>
+
+<footer class="band" style="padding-block:20px"><div class="wrap"><span>QSeal · chiffrement post-quantique local</span><span>Une brique de l'écosystème VEX</span></div></footer>
+
+<script>
+{
+  let s = 20261204;
+  const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const glyphs = Array.from({length: 96}, () => String.fromCharCode(0x4E00 + Math.floor(r() * 0x3FFF))).join('');
+  document.getElementById('blk').textContent = '⟦MSG⟧ ' + glyphs + ' ⟦/MSG⟧';
+}
+</script>
+
+</body>
+</html>

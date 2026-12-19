@@ -1,5 +1,13 @@
 # Changelog
 
+## Non publié
+
+### Ajouté
+- Horodatage de fichiers : date + empreinte SHA-256 couvertes par la signature Falcon (panneau in-page et options).
+- Preuve d'horodatage légère (`.qseal-ts.txt`) : empreinte seule, vérifiable avec le fichier original.
+- Affichage de la date d'horodatage et contrôle de l'empreinte à la vérification.
+- Page de présentation `docs/index.html`, publiée sur https://vexs.me/qseal/ (référencée dans le sitemap de vexs.me).
+
 ## v4 — format compact
 
 ### Ajouté

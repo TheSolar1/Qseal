@@ -1088,6 +1088,18 @@
       optFilesRecipientsLabel: "Destinataire(s)",
       optFilesNoRecipients: "Aucun contact enregistr\xE9. Ajoutez-en un dans l'onglet Cl\xE9s pour pouvoir chiffrer pour quelqu'un d'autre.",
       optFilesProcessBtn: "Traiter et t\xE9l\xE9charger",
+      optFilesTimestamp: "Horodater le fichier",
+      optFilesTimestampHint: "Ajoute la date et l'empreinte SHA-256 du fichier, couvertes par votre signature Falcon. Prouve que votre identité a signé ce fichier à cette date (selon l'horloge de votre appareil).",
+      optFilesProofOnly: "Preuve légère (empreinte seule)",
+      optFilesProofOnlyHint: "Le fichier n'est pas inclus : seule son empreinte est signée. Gardez l'original intact, il servira à vérifier la preuve.",
+      optFilesTsOriginalLabel: "Fichier original (facultatif) — nécessaire pour vérifier une preuve d'horodatage légère :",
+      optFilesTsDone: "Horodaté le {date}.",
+      optFilesTsOn: "Horodaté le {date}.",
+      optFilesHashBad: "Attention : l'empreinte SHA-256 ne correspond pas au contenu.",
+      optFilesProofResult: "Preuve d'horodatage — {signer} (signature {valid}) a signé l'empreinte de « {name} » le {date}.",
+      optFilesProofNoOriginal: "Ajoutez le fichier original ci-dessus pour vérifier qu'il correspond.",
+      optFilesProofMatch: "Le fichier original correspond à l'empreinte ✓",
+      optFilesProofMismatch: "Le fichier original NE correspond PAS à l'empreinte ✗",
       optFilesProcessing: "Traitement\u2026",
       optFilesErrNoFile: "Choisissez d'abord un fichier.",
       optFilesErrNoRecipient: "Choisissez au moins un destinataire, ou passez en mode \xAB\xA0Signer uniquement\xA0\xBB.",
@@ -1237,6 +1249,18 @@
       optFilesRecipientsLabel: "Recipient(s)",
       optFilesNoRecipients: "No saved contact. Add one in the Keys tab to be able to encrypt for someone else.",
       optFilesProcessBtn: "Process and download",
+      optFilesTimestamp: "Timestamp the file",
+      optFilesTimestampHint: "Adds the date and the file's SHA-256 fingerprint, covered by your Falcon signature. Proves your identity signed this file at that date (according to your device clock).",
+      optFilesProofOnly: "Lightweight proof (fingerprint only)",
+      optFilesProofOnlyHint: "The file is not included: only its fingerprint is signed. Keep the original untouched, it is needed to verify the proof.",
+      optFilesTsOriginalLabel: "Original file (optional) — needed to verify a lightweight timestamp proof:",
+      optFilesTsDone: "Timestamped {date}.",
+      optFilesTsOn: "Timestamped {date}.",
+      optFilesHashBad: "Warning: the SHA-256 fingerprint does not match the content.",
+      optFilesProofResult: "Timestamp proof — {signer} (signature {valid}) signed the fingerprint of “{name}” on {date}.",
+      optFilesProofNoOriginal: "Add the original file above to check that it matches.",
+      optFilesProofMatch: "The original file matches the fingerprint ✓",
+      optFilesProofMismatch: "The original file does NOT match the fingerprint ✗",
       optFilesProcessing: "Processing\u2026",
       optFilesErrNoFile: "Choose a file first.",
       optFilesErrNoRecipient: "Choose at least one recipient, or switch to \u201CSign only\u201D mode.",
@@ -2200,6 +2224,10 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
+  async function sha256HexFile(bytes) {
+    const d = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
   function getCheckedFileRecipients() {
     return Array.from(document.querySelectorAll(".file-recipient-cb:checked")).map((cb) => cb.dataset.keyid);
   }
@@ -2208,6 +2236,22 @@
     const encryptOptions = document.getElementById("file-encrypt-options");
     modeSelect.addEventListener("change", () => {
       encryptOptions.style.display = modeSelect.value === "encrypt" ? "" : "none";
+    });
+    const tsToggle = document.getElementById("file-timestamp");
+    const proofToggle = document.getElementById("file-proof-only");
+    const proofRow = document.getElementById("file-proof-row");
+    const alsoSignToggle = document.getElementById("file-also-sign");
+    const syncTs = () => {
+      const showProof = tsToggle.checked && modeSelect.value === "sign";
+      proofRow.style.display = showProof ? "" : "none";
+      if (!showProof) proofToggle.checked = false;
+      if (tsToggle.checked && modeSelect.value === "encrypt") alsoSignToggle.checked = true;
+    };
+    tsToggle.addEventListener("change", syncTs);
+    modeSelect.addEventListener("change", syncTs);
+    alsoSignToggle.addEventListener("change", () => {
+      if (!alsoSignToggle.checked) tsToggle.checked = false;
+      syncTs();
     });
     document.getElementById("file-process-btn").addEventListener("click", async () => {
       const statusEl = document.getElementById("file-process-status");
@@ -2231,18 +2275,29 @@
       try {
         const originalBytes = await readFileAsBytes(file);
         const stripMeta = document.getElementById("file-strip-meta").checked;
-        const cleaned = stripMeta ? stripFileMetadata(originalBytes) : { bytes: originalBytes, removed: 0, supported: true };
-        const envelope = {
-          name: file.name,
-          mime: file.type || "application/octet-stream",
-          dataB64: bytesToB64File(cleaned.bytes)
-        };
+        const tsOn = tsToggle.checked;
+        const proofOnly = tsOn && mode === "sign" && proofToggle.checked;
+        const cleaned = stripMeta && !proofOnly ? stripFileMetadata(originalBytes) : { bytes: originalBytes, removed: 0, supported: true };
+        const mime = file.type || "application/octet-stream";
+        let envelope;
+        let tsIso = null;
+        if (proofOnly) {
+          tsIso = (/* @__PURE__ */ new Date()).toISOString();
+          envelope = { qsealTs: 1, name: file.name, mime, size: cleaned.bytes.length, sha256: await sha256HexFile(cleaned.bytes), ts: tsIso };
+        } else {
+          envelope = { name: file.name, mime, dataB64: bytesToB64File(cleaned.bytes) };
+          if (tsOn) {
+            tsIso = (/* @__PURE__ */ new Date()).toISOString();
+            envelope.ts = tsIso;
+            envelope.sha256 = await sha256HexFile(cleaned.bytes);
+          }
+        }
         const plaintext = JSON.stringify(envelope);
         let result;
         if (mode === "sign") {
           result = await send({ type: "sign-plain", plaintext, stealthMode: false });
         } else {
-          const alsoSign = document.getElementById("file-also-sign").checked;
+          const alsoSign = document.getElementById("file-also-sign").checked || tsOn;
           result = await send({ type: "encrypt", plaintext, recipientKeyIds, sign: alsoSign });
         }
         if (!result.ok || !result.data) {
@@ -2251,9 +2306,9 @@
           return;
         }
         const outBytes = new TextEncoder().encode(result.data.block);
-        triggerDownload(outBytes, `${file.name}.qseal.txt`, "text/plain");
+        triggerDownload(outBytes, proofOnly ? `${file.name}.qseal-ts.txt` : `${file.name}.qseal.txt`, "text/plain");
         statusEl.style.color = "";
-        statusEl.textContent = cleaned.supported ? t("optFilesResultOk", { stripped: cleaned.removed }) : t("optFilesResultOkNoMeta");
+        statusEl.textContent = (cleaned.supported ? t("optFilesResultOk", { stripped: cleaned.removed }) : t("optFilesResultOkNoMeta")) + (tsIso ? " " + t("optFilesTsDone", { date: new Date(tsIso).toLocaleString(getLang()) }) : "");
       } catch (e) {
         statusEl.style.color = "#f87171";
         statusEl.textContent = t("optFilesResultErr", { error: e?.message ?? String(e) });
@@ -2314,15 +2369,40 @@
           return;
         }
         const envelope = JSON.parse(envelopeJson);
+        const validLabel = sigValid ? t("optFilesSigValid") : t("optFilesSigInvalid");
+        const signerName = signerKeyId ? signerLabel || signerKeyId : t("optFilesSignerUnknown");
+        const tsDate = envelope.ts ? new Date(envelope.ts).toLocaleString(getLang()) : null;
+        if (envelope.qsealTs) {
+          let line = t("optFilesProofResult", { signer: signerName, valid: validLabel, name: envelope.name || "?", date: tsDate || "?" });
+          let ok = !!sigValid;
+          const origInput = document.getElementById("file-ts-original");
+          const orig = origInput.files && origInput.files[0];
+          if (orig) {
+            const match = await sha256HexFile(await readFileAsBytes(orig)) === envelope.sha256;
+            ok = ok && match;
+            line += " " + t(match ? "optFilesProofMatch" : "optFilesProofMismatch");
+          } else {
+            line += " " + t("optFilesProofNoOriginal");
+          }
+          statusEl.style.color = ok ? "" : "#f87171";
+          statusEl.textContent = line;
+          return;
+        }
         const bytes = b64ToBytesFile(envelope.dataB64);
         triggerDownload(bytes, envelope.name || "fichier", envelope.mime);
         statusEl.style.color = "";
-        const validLabel = sigValid ? t("optFilesSigValid") : t("optFilesSigInvalid");
-        const signerName = signerKeyId ? signerLabel || signerKeyId : t("optFilesSignerUnknown");
+        let tsSuffix = "";
+        if (tsDate) {
+          tsSuffix = " " + t("optFilesTsOn", { date: tsDate });
+          if (envelope.sha256 && await sha256HexFile(bytes) !== envelope.sha256) {
+            tsSuffix += " " + t("optFilesHashBad");
+            statusEl.style.color = "#f87171";
+          }
+        }
         if (signerKeyId) {
-          statusEl.textContent = (text.includes("-----BEGIN QSEAL MSG-----") || text.includes("-----BEGIN QSEAL MESSAGE-----")) ? t("optFilesDecryptOkDecryptedSigned", { signer: signerName, valid: validLabel }) : t("optFilesDecryptOkVerified", { signer: signerName, valid: validLabel });
+          statusEl.textContent = ((text.includes("-----BEGIN QSEAL MSG-----") || text.includes("-----BEGIN QSEAL MESSAGE-----")) ? t("optFilesDecryptOkDecryptedSigned", { signer: signerName, valid: validLabel }) : t("optFilesDecryptOkVerified", { signer: signerName, valid: validLabel })) + tsSuffix;
         } else {
-          statusEl.textContent = t("optFilesDecryptOkDecrypted");
+          statusEl.textContent = t("optFilesDecryptOkDecrypted") + tsSuffix;
         }
       } catch (e) {
         statusEl.style.color = "#f87171";

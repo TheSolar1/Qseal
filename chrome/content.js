@@ -1585,6 +1585,9 @@ input.qs-f-input::-webkit-file-upload-button {
       panelTabMessage: "Message",
       panelTabFile: "Fichier",
       filePanelDownloadBtn: "Traiter et télécharger",
+      filePanelTimestamp: "Horodater (date + empreinte signées)",
+      filePanelProofOnly: "Preuve légère : empreinte seule, sans le fichier",
+      filePanelTimestamped: "horodaté le {date}",
       filePanelErrNoFile: "Choisissez un fichier.",
       panelErrNoOp: "Cochez au moins Chiffrer ou Signer.",
       toolbarRecipient: "Destinataire",
@@ -1727,6 +1730,9 @@ input.qs-f-input::-webkit-file-upload-button {
       panelTabMessage: "Message",
       panelTabFile: "File",
       filePanelDownloadBtn: "Process and download",
+      filePanelTimestamp: "Timestamp (signed date + fingerprint)",
+      filePanelProofOnly: "Lightweight proof: fingerprint only, without the file",
+      filePanelTimestamped: "timestamped {date}",
       filePanelErrNoFile: "Choose a file.",
       panelErrNoOp: "Tick at least Encrypt or Sign.",
       toolbarRecipient: "Recipient",
@@ -1869,6 +1875,9 @@ input.qs-f-input::-webkit-file-upload-button {
       panelTabMessage: "Mensaje",
       panelTabFile: "Archivo",
       filePanelDownloadBtn: "Procesar y descargar",
+      filePanelTimestamp: "Sellar fecha (fecha + huella firmadas)",
+      filePanelProofOnly: "Prueba ligera: solo la huella, sin el archivo",
+      filePanelTimestamped: "fechado el {date}",
       filePanelErrNoFile: "Elige un archivo.",
       panelErrNoOp: "Marca al menos Cifrar o Firmar.",
       toolbarRecipient: "Destinatario",
@@ -1992,6 +2001,9 @@ input.qs-f-input::-webkit-file-upload-button {
       panelTabMessage: "Nachricht",
       panelTabFile: "Datei",
       filePanelDownloadBtn: "Verarbeiten und herunterladen",
+      filePanelTimestamp: "Zeitstempel (signiertes Datum + Fingerabdruck)",
+      filePanelProofOnly: "Leichter Nachweis: nur Fingerabdruck, ohne Datei",
+      filePanelTimestamped: "Zeitstempel {date}",
       filePanelErrNoFile: "Wählen Sie eine Datei.",
       panelErrNoOp: "Aktivieren Sie mindestens Verschlüsseln oder Signieren.",
       toolbarRecipient: "Empf\xE4nger",
@@ -2115,6 +2127,9 @@ input.qs-f-input::-webkit-file-upload-button {
       panelTabMessage: "Mensagem",
       panelTabFile: "Ficheiro",
       filePanelDownloadBtn: "Processar e transferir",
+      filePanelTimestamp: "Carimbo temporal (data + impressão assinadas)",
+      filePanelProofOnly: "Prova leve: só a impressão digital, sem o ficheiro",
+      filePanelTimestamped: "carimbado em {date}",
       filePanelErrNoFile: "Escolha um ficheiro.",
       panelErrNoOp: "Marque pelo menos Cifrar ou Assinar.",
       toolbarRecipient: "Destinat\xE1rio",
@@ -3303,6 +3318,14 @@ input.qs-f-input::-webkit-file-upload-button {
           <input type="checkbox" class="qs-f-sign" checked />
           <span class="qs-recipient-name">${t("modeSign")}</span>
         </label>
+        <label class="qs-recipient-item" style="cursor:pointer">
+          <input type="checkbox" class="qs-f-ts" />
+          <span class="qs-recipient-name">${t("filePanelTimestamp")}</span>
+        </label>
+        <label class="qs-recipient-item qs-row-fproof" style="cursor:pointer;display:none;padding-left:18px">
+          <input type="checkbox" class="qs-f-proof" />
+          <span class="qs-recipient-name">${t("filePanelProofOnly")}</span>
+        </label>
         <div class="qs-row qs-row-frecipient" style="margin-top:6px">
           ${summary.contacts.length ? `<div class="qs-label">${isGroup ? t("toolbarRecipientsGroup") : t("toolbarRecipient")}</div><div class="qs-recipient-list">${fileRecipientItems}</div>` : `<div class="qs-meta">${t("filePanelNoContacts")}</div>`}
         </div>
@@ -3336,8 +3359,27 @@ input.qs-f-input::-webkit-file-upload-button {
         const row = wrap.querySelector(".qs-row-frecipient");
         if (row) row.style.display = fEnc.checked ? "block" : "none";
       };
-      fEnc.addEventListener("change", syncFileMode);
+      const fTs = wrap.querySelector(".qs-f-ts");
+      const fProof = wrap.querySelector(".qs-f-proof");
+      const syncTs = () => {
+        const showProof = fTs.checked && !fEnc.checked;
+        wrap.querySelector(".qs-row-fproof").style.display = showProof ? "flex" : "none";
+        if (!showProof) fProof.checked = false;
+      };
+      fTs.addEventListener("change", () => {
+        if (fTs.checked) fSign.checked = true;
+        syncTs();
+      });
+      fSign.addEventListener("change", () => {
+        if (!fSign.checked) fTs.checked = false;
+        syncTs();
+      });
+      fEnc.addEventListener("change", () => {
+        syncFileMode();
+        syncTs();
+      });
       syncFileMode();
+      syncTs();
       wrap.querySelector(".qs-f-apply").addEventListener("click", async () => {
         const statusEl = wrap.querySelector(".qs-f-status");
         statusEl.style.color = "#f87171";
@@ -3366,8 +3408,17 @@ input.qs-f-input::-webkit-file-upload-button {
           const signerKeyId = wrap.querySelector(".qs-identity")?.value;
           const originalBytes = await readFileBytes(file);
           const stripOn = wrap.querySelector(".qs-f-strip").checked;
-          const cleaned = stripOn ? stripMeta(originalBytes) : { bytes: originalBytes, removed: 0, supported: true };
-          const envelope = { name: file.name, mime: file.type || "application/octet-stream", dataB64: bytesToB64(cleaned.bytes) };
+          const tsOn = fTs.checked && fSign.checked;
+          const proofOnly = tsOn && !fEnc.checked && fProof.checked;
+          const cleaned = stripOn && !proofOnly ? stripMeta(originalBytes) : { bytes: originalBytes, removed: 0, supported: true };
+          let envelope = { name: file.name, mime: file.type || "application/octet-stream", dataB64: bytesToB64(cleaned.bytes) };
+          let tsIso = null;
+          if (tsOn) {
+            const h = await send({ type: "hash-sha256", dataB64: envelope.dataB64 });
+            if (!h.ok || !h.data) throw new Error(h.error || "SHA-256");
+            tsIso = (/* @__PURE__ */ new Date()).toISOString();
+            envelope = proofOnly ? { qsealTs: 1, name: file.name, mime: envelope.mime, size: cleaned.bytes.length, sha256: h.data.hex, ts: tsIso } : { ...envelope, ts: tsIso, sha256: h.data.hex };
+          }
           const plaintext = JSON.stringify(envelope);
           let blob;
           let outName;
@@ -3383,7 +3434,7 @@ input.qs-f-input::-webkit-file-upload-button {
             }
             if (!result.ok || !result.data) throw new Error(result.error || "?");
             blob = new Blob([result.data.block], { type: "text/plain" });
-            outName = `${file.name}.qseal.txt`;
+            outName = proofOnly ? `${file.name}.qseal-ts.txt` : `${file.name}.qseal.txt`;
           }
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
@@ -3395,7 +3446,7 @@ input.qs-f-input::-webkit-file-upload-button {
           a.remove();
           setTimeout(() => URL.revokeObjectURL(url), 1e4);
           statusEl.style.color = "#4ade80";
-          statusEl.textContent = `${outName} \u2713${cleaned.supported && cleaned.removed ? ` \u2014 ${t("filePanelStripped", { n: cleaned.removed })}` : ""}`;
+          statusEl.textContent = `${outName} \u2713${cleaned.supported && cleaned.removed ? ` \u2014 ${t("filePanelStripped", { n: cleaned.removed })}` : ""}${tsIso ? ` \u2014 ${t("filePanelTimestamped", { date: new Date(tsIso).toLocaleString() })}` : ""}`;
         } catch (e) {
           statusEl.style.color = "#f87171";
           statusEl.textContent = t("filePanelErrGeneric", { error: e?.message ?? String(e) });

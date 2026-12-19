@@ -145,6 +145,26 @@
             <option value="encrypt" data-i18n="optFilesModeEncrypt">Chiffrer (+ signer en option)</option>
           </select>
         </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label" data-i18n="optFilesTimestamp">Horodater le fichier</div>
+            <div class="setting-desc" data-i18n="optFilesTimestampHint">Ajoute la date et l'empreinte SHA-256 du fichier, couvertes par votre signature Falcon. Prouve que votre identité a signé ce fichier à cette date (selon l'horloge de votre appareil).</div>
+          </div>
+          <label class="qs-toggle">
+            <input type="checkbox" id="file-timestamp" />
+            <span class="qs-toggle-track"><span class="qs-toggle-thumb"></span></span>
+          </label>
+        </div>
+        <div class="setting-row" id="file-proof-row" style="display:none">
+          <div class="setting-info">
+            <div class="setting-label" data-i18n="optFilesProofOnly">Preuve légère (empreinte seule)</div>
+            <div class="setting-desc" data-i18n="optFilesProofOnlyHint">Le fichier n'est pas inclus : seule son empreinte est signée. Gardez l'original intact, il servira à vérifier la preuve.</div>
+          </div>
+          <label class="qs-toggle">
+            <input type="checkbox" id="file-proof-only" />
+            <span class="qs-toggle-track"><span class="qs-toggle-thumb"></span></span>
+          </label>
+        </div>
         <div id="file-encrypt-options" style="display:none">
           <div class="setting-row">
             <div class="setting-info">
@@ -170,6 +190,10 @@
         <p class="hint" data-i18n="optFilesDecryptHint">Sélectionnez un fichier .qseal.txt produit ci-dessus (par vous ou par un contact) pour le déchiffrer et/ou vérifier sa signature, et retélécharger le fichier d'origine.</p>
         <div class="row">
           <input id="file-decrypt-input" type="file" accept=".txt,.qseal,.qseal.txt" />
+        </div>
+        <p class="hint" style="margin-top:10px" data-i18n="optFilesTsOriginalLabel">Fichier original (facultatif) — nécessaire pour vérifier une preuve d'horodatage légère :</p>
+        <div class="row">
+          <input id="file-ts-original" type="file" />
         </div>
         <div class="row" style="margin-top:10px">
           <button id="file-decrypt-btn" class="btn primary" data-i18n="optFilesDecryptBtn">Déchiffrer / vérifier</button>
